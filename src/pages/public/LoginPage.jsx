@@ -1,8 +1,7 @@
 import { useState } from "react";
-import client from "../../api/Client.js";
+import client, { USE_MOCK } from "../../api/Client.js";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { GoogleLogin } from "@react-oauth/google";
-import axios from "axios";
 import "../../index.css";
 
 export default function LoginPage() {
@@ -30,12 +29,28 @@ export default function LoginPage() {
   const handleGoogleSuccess = async (credentialResponse) => {
     setIsLoading(true);
     try {
-      const res = await axios.post("http://localhost:8080/api/auth/google", {
+      const res = await client.post("/api/auth/google", {
         token: credentialResponse.credential,
       });
       login(res.data.token, res.data.role, res.data.email);
-    } catch (err) {
+    } catch {
       setError("Google login failed");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleDemoLogin = async (demoEmail) => {
+    setError("");
+    setIsLoading(true);
+    try {
+      const res = await client.post("/api/auth/login", {
+        email: demoEmail,
+        password: "demo",
+      });
+      login(res.data.token, res.data.role, res.data.email);
+    } catch (err) {
+      setError(err.response?.data?.message || "Demo login failed");
     } finally {
       setIsLoading(false);
     }
@@ -318,6 +333,37 @@ export default function LoginPage() {
                 )}
               </button>
             </form>
+
+            {USE_MOCK && (
+              <div className="mt-6 p-4 rounded-xl bg-sky-50 border border-sky-200">
+                <p className="text-xs font-semibold uppercase tracking-wider text-sky-700 mb-3">
+                  Demo Mode — One-Click Sign In
+                </p>
+                <div className="grid grid-cols-3 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleDemoLogin("seeker@careercompass.demo")}
+                    className="px-3 py-2 text-xs font-semibold rounded-lg bg-white border border-sky-200 text-sky-700 hover:bg-sky-100 transition"
+                  >
+                    Job Seeker
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDemoLogin("employer@careercompass.demo")}
+                    className="px-3 py-2 text-xs font-semibold rounded-lg bg-white border border-sky-200 text-sky-700 hover:bg-sky-100 transition"
+                  >
+                    Employer
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDemoLogin("admin@careercompass.demo")}
+                    className="px-3 py-2 text-xs font-semibold rounded-lg bg-white border border-sky-200 text-sky-700 hover:bg-sky-100 transition"
+                  >
+                    Admin
+                  </button>
+                </div>
+              </div>
+            )}
 
             {/* Divider */}
             <div className="relative my-8">

@@ -182,7 +182,7 @@ export default function Navbar() {
             <NavLink
               to={!isAuthenticated ? "/public-jobs" : 
                    user.role === "JOB_SEEKER" ? "/jobs" : 
-                   user.role === "EMPLOYER" ? "/employer/manage-jobs" : "/admin/jobs"}
+                   user.role === "EMPLOYER" ? "/employer/manage-jobs" : "/admin/users"}
               className={`p-2 rounded-lg text-gray-600 hover:text-blue-600 transition-all duration-300 ${
                 isScrolled ? 'hover:bg-sky-50/70' : 'hover:bg-blue-50'
               }`}

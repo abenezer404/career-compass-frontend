@@ -383,11 +383,9 @@ export default function CVBuilderPage() {
     
     // Check if it's an auth error
     if (err.response?.status === 401 || err.response?.status === 403) {
-      setError("Please log in to download templates");
-      // Optionally redirect to login
-      // window.location.href = '/login';
+      alert("Please log in to download templates");
     } else {
-      setError("Download failed: " + (err.response?.data?.message || err.message));
+      alert("Download failed: " + (err.response?.data?.message || err.message));
     }
   }
 };
